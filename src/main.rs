@@ -41,10 +41,19 @@ fn main() -> Result<()> {
         .into_iter()
         .map(|item| item.parse().unwrap())
         .collect();
-    let confs: Vec<SingBoxConfig> = vless_uris
-        .into_iter()
-        .map(|uri| uri.to_sing_box_config("proxy", "127.0.0.1", port).unwrap())
-        .collect();
+    // let confs: Vec<SingBoxConfig> = vless_uris
+    //     .into_iter()
+    //     .map(|uri| uri.to_sing_box_config("proxy", "127.0.0.1", port).unwrap())
+    //     .collect();
+    let mut confs: Vec<SingBoxConfig> = Vec::with_capacity(1);
+    let mut port = 8081u16;
+    for uri in vless_uris {
+        confs.push(
+            uri.to_sing_box_config("proxy", "127.0.0.1", port)
+                .expect("Failed to parse URI to sing-box conf"),
+        );
+        port += 1;
+    }
     write_conf_files(&dest_dir, confs).expect("Failed to write conf files");
     Ok(())
 }
